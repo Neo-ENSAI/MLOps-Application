@@ -7,8 +7,10 @@ RUN apt-get -y update && \
 # Install project dependencies (development ones excluded, also for uv run)
 ENV UV_NO_DEV=1
 COPY pyproject.toml uv.lock ./
-RUN uv sync
+
 
 COPY main.py .
 COPY src ./src
 CMD ["uv", "run", "main.py"]
+
+RUN uv sync
