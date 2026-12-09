@@ -1,4 +1,4 @@
-FROM astral/uv:python3.13-trixie-slim
+FROM astral/uv:python3.14-trixie-slim
 
 # System dependency needed by lightgbm
 RUN apt-get -y update && \
@@ -6,7 +6,7 @@ RUN apt-get -y update && \
 
 # Install project dependencies (development ones excluded, also for uv run)
 ENV UV_NO_DEV=1
-COPY pyproject.toml .
+COPY pyproject.toml uv.lock ./
 RUN uv sync
 
 COPY main.py .
