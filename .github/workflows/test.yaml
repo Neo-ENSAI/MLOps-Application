@@ -1,12 +1,13 @@
 name: Python package
 
-on:
-  push:
-    branches:
-      - main
+on: [push]
+
+env:
+  JETON_API: ${{ secrets.JETON_API }}
 
 jobs:
   build:
+    
     runs-on: ubuntu-latest
 
     steps:
@@ -31,8 +32,6 @@ jobs:
           uv run --with pylint pylint src --fail-under=5
 
       - name: Test that code runs smoothly
-        env:
-          JETON_API: ${{ secrets.JETON_API }}
         run: uv run main.py
 
       - name: Upload recording.log artifact
