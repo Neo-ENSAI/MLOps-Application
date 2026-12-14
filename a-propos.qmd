@@ -1,0 +1,20 @@
+---
+title: "À propos"
+echo: false
+---
+
+Ce site estime le prix d'un logement à Paris et dans la petite couronne (92, 93, 94) à partir des ventes DVF de 2022, enrichies par les données socio-économiques Filosofi de l'Insee.
+
+## Qui fait quoi ?
+
+Le site est un **frontend statique** (HTML + JavaScript) servi par GitHub Pages, exécuté dans votre navigateur :
+
+- les ventes DVF sont lues directement dans le navigateur depuis un fichier parquet, avec **DuckDB-WASM** ;
+- la carte est dessinée avec **MapLibre GL JS** à partir de tuiles vectorielles (fond IGN, cadastre DGFiP/Etalab) : sections puis parcelles cadastrales colorées selon le prix médian au m² calculé sur place ;
+- l'**API** n'est sollicitée que pour estimer le prix d'un bien choisi (`GET /predict` avec adresse, type de logement, surface et nombre de pièces), puis comparé au prix de vente observé.
+
+Côté serveur, l'API sert le modèle de prédiction (gradient boosting LightGBM) : le modèle et le jeton d'API restent côté serveur, jamais exposés au navigateur.
+
+## Documentation de l'API
+
+Retrouvez l'API sur [https://mlops-appli.lab.sspcloud.fr/docs](https://mlops-appli.lab.sspcloud.fr/docs) pour jouer avec d'autres exemples.

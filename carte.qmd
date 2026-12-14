@@ -1,0 +1,151 @@
+---
+pagetitle: "Carte des prix · Paris & petite couronne"
+echo: false
+page-layout: custom
+---
+
+```{ojs}
+//| output: false
+import { chargerVentes, nombreVentes, statistiquesParSection, medianeParParcelleDeSection, ventesDeParcelle, prixParPrefixe } from "./js/donnees.js"
+import { creerCarte, colorerSections, colorerParcelles, deselectionnerParcelle, allerA } from "./js/carte.js"
+import { pointDepuisAdresse, estimerPrix } from "./js/prediction.js"
+import { tableVentes, blocEstimation, histogrammeSection } from "./js/graphiques.js"
+
+apiRoot = "https://mlops-appli.lab.sspcloud.fr"
+```
+
+```{ojs}
+//| output: false
+// Chargement des ventes en arrière-plan : la promesse est encapsulée pour ne pas bloquer la carte
+chargement = ({ promesse: chargerVentes() })
+bd = chargement.promesse
+// Section et parcelle choisies sur la carte
+mutable sectionChoisie = null
+mutable parcelleChoisie = null
+```
+
+```{ojs}
+//| output: false
+// La hauteur de la barre de navigation sert à faire occuper à la carte exactement le reste de l'écran
+{
+  const mesurer = () => document.documentElement.style.setProperty(
+    "--hauteur-navbar", `${document.querySelector("#quarto-header")?.offsetHeight ?? 56}px`);
+  mesurer();
+  const observateur = new ResizeObserver(mesurer);
+  observateur.observe(document.querySelector("#quarto-header"));
+  invalidation.then(() => observateur.disconnect());
+}
+```
+
+::: {.indicateur}
+```{ojs}
+{
+  yield md`Chargement des ventes…`;
+  const n = await nombreVentes(await chargement.promesse);
+  yield md`${n.toLocaleString("fr-FR")} ventes chargées. Survolez une section, cliquez dessus pour zoomer, puis cliquez sur une parcelle pour comparer prix observé et estimation du modèle.`;
+}
+```
+:::
+
+::: {.recherche}
+```{ojs}
+viewof recherche = Inputs.text({ placeholder: "Rechercher une adresse…", submit: "Aller", width: 260 })
+```
+:::
+
+```{ojs}
+viewof carte = {
+  const div = html`<div class="carte"></div>`;
+  div.value = await creerCarte(div, {
+    surSection: (id) => { mutable sectionChoisie = id; mutable parcelleChoisie = null; },
+    surParcelle: (id) => { mutable parcelleChoisie = id; }
+  });
+  return div;
+}
+```
+
+```{ojs}
+//| output: false
+// Ventes chargées : coloration de toutes les sections par leur prix médian au m²
+colorerSections(carte, await statistiquesParSection(await chargement.promesse))
+```
+
+```{ojs}
+//| output: false
+// Recherche d'adresse : la carte y vole et sélectionne la section visée
+{
+  if (!recherche) return;
+  const point = await pointDepuisAdresse(recherche);
+  if (point) allerA(carte, point[0], point[1]);
+}
+```
+
+```{ojs}
+//| output: false
+// Section choisie : coloration de ses parcelles (requête DuckDB limitée à cette section)
+{
+  if (!sectionChoisie) return;
+  let perime = false;
+  invalidation.then(() => { perime = true; });
+  const medianes = await medianeParParcelleDeSection(bd, sectionChoisie);
+  if (!perime) colorerParcelles(carte, medianes);
+}
+```
+
+```{ojs}
+//| output: false
+// Ventes de la parcelle choisie, de la plus récente à la plus ancienne
+ventes = parcelleChoisie ? await ventesDeParcelle(bd, parcelleChoisie) : []
+```
+
+::: {.bandeau}
+```{ojs}
+//| output: false
+// Le bandeau n'est visible que lorsqu'une parcelle est choisie
+{
+  document.querySelector(".bandeau").classList.toggle("ouvert", Boolean(parcelleChoisie));
+  if (!parcelleChoisie) deselectionnerParcelle(carte);
+}
+```
+
+```{ojs}
+//| output: false
+fermerBandeau = () => { mutable parcelleChoisie = null; }
+```
+
+```{ojs}
+{
+  const entete = html`<div class="entete"><strong>Parcelle ${parcelleChoisie ?? ""}</strong></div>`;
+  const bouton = html`<button class="fermer" title="Fermer">×</button>`;
+  bouton.onclick = fermerBandeau;
+  entete.append(bouton);
+  return entete;
+}
+```
+
+```{ojs}
+viewof vente = tableVentes(Inputs, ventes)
+```
+
+```{ojs}
+//| output: false
+// Estimation du bien choisi par notre API (adresse, type, surface, pièces)
+prediction = vente
+  ? estimerPrix({ apiRoot, adresse: vente.adresse, type_local: vente.type_local, surface: vente.surface, nombre_pieces: vente.pieces })
+  : null
+```
+
+```{ojs}
+blocEstimation(Plot, vente, prediction)
+```
+
+```{ojs}
+//| output: false
+// Distribution des prix au m² dans la section de la parcelle (pour l'histogramme)
+distributionSection = parcelleChoisie ? await prixParPrefixe(bd, parcelleChoisie.slice(0, 10)) : []
+```
+
+```{ojs}
+histogrammeSection(Plot, distributionSection, vente, prediction)
+```
+:::

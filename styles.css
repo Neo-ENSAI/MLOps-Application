@@ -1,1 +1,282 @@
-/* css styles */
+/* ------------------------------------------------------------------ */
+/*  Thème général : clair, épuré, accent indigo #3b5bdb               */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --accent: #3b5bdb;
+  --accent-foncé: #364fc7;
+  --texte: #1f2430;
+  --gris: #6b7280;
+}
+
+body {
+  color: var(--texte);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#quarto-header .navbar {
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08);
+}
+
+#quarto-header .navbar-brand,
+#quarto-header .nav-link {
+  color: var(--texte) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Page d'accueil (index.qmd) : hero plein écran                      */
+/* ------------------------------------------------------------------ */
+
+.hero {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #dfe6ee;
+}
+
+/* Fond de carte IGN flouté, légèrement agrandi pour cacher les bords du flou */
+.hero-fond {
+  position: absolute;
+  inset: -48px;
+  filter: blur(10px) saturate(1.15) brightness(1.03);
+  transform: scale(1.05);
+}
+
+/* Voile blanc pour garder le fond discret derrière la carte centrale */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.38));
+}
+
+.hero-carte {
+  position: relative;
+  z-index: 2;
+  max-width: 620px;
+  margin: 16vh auto 0;
+  padding: 44px 48px 36px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  animation: hero-entree 0.8s ease both;
+}
+
+.hero-surtitle {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.hero-carte h1 {
+  margin: 0 0 14px;
+  font-size: 2.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hero-texte {
+  margin: 0 auto 26px;
+  max-width: 480px;
+  color: var(--gris);
+  line-height: 1.6;
+}
+
+.hero-bouton {
+  position: relative;
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 32px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.hero-bouton:hover {
+  transform: translateY(-2px);
+  background: var(--accent-foncé);
+}
+
+/* Anneau qui s'échappe du bouton au clic */
+.hero-bouton .anneau {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-indice {
+  margin: 18px 0 0;
+  font-size: 0.82rem;
+  color: var(--gris);
+}
+
+/* Séquence de lancement : pulsation du bouton, anneau, puis fondu de la page */
+.hero-lancement .hero-bouton { animation: bouton-pulse 0.7s ease both; }
+.hero-lancement .hero-bouton .anneau { animation: anneau 0.7s ease-out both; }
+.hero-lancement { animation: hero-sortie 0.8s ease 0.1s both; }
+
+@keyframes hero-entree {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bouton-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes anneau {
+  0% { opacity: 0.8; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2); }
+}
+
+@keyframes hero-sortie {
+  to { opacity: 0; transform: scale(1.04); }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Page carte (carte.qmd)                                             */
+/* ------------------------------------------------------------------ */
+
+html:has(.carte) { overflow: hidden; }
+.cell:has(.carte) { padding-top: 0 !important; }
+
+.carte {
+  position: relative;
+  height: calc(100vh - var(--hauteur-navbar, 56px));
+  width: 100%;
+}
+
+/* Légende superposée en bas à gauche de la carte */
+.legende {
+  position: absolute;
+  bottom: 24px;
+  left: 12px;
+  z-index: 1;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  font-size: 0.8rem;
+}
+.legende .degrade { height: 10px; width: 180px; margin: 6px 0 3px; border-radius: 3px; }
+.legende .bornes { display: flex; justify-content: space-between; color: var(--gris); }
+
+/* Pastilles posées sur la carte : indicateur de chargement et recherche */
+.indicateur, .recherche {
+  position: fixed;
+  z-index: 5;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  font-size: 0.85rem;
+}
+.indicateur { bottom: 24px; left: 50%; transform: translateX(-50%); }
+.indicateur p, .recherche form { margin: 0; }
+.recherche { top: calc(var(--hauteur-navbar, 56px) + 12px); left: 12px; }
+.recherche input[type="text"] { border-radius: 999px; }
+
+/* Bandeau latéral des ventes : à droite, masqué tant qu'aucune parcelle n'est choisie */
+.bandeau {
+  display: none;
+  position: fixed;
+  top: var(--hauteur-navbar, 56px);
+  right: 0;
+  bottom: 0;
+  width: 500px;
+  max-width: 100vw;
+  z-index: 10;
+  padding: 20px 24px;
+  overflow-y: auto;
+  background: #fff;
+  box-shadow: -4px 0 16px rgba(15, 23, 42, 0.12);
+  font-size: 0.9rem;
+}
+.bandeau.ouvert { display: block; }
+
+.bandeau .entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 1.05rem;
+}
+.bandeau .fermer {
+  border: 0;
+  background: none;
+  font-size: 1.5em;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--gris);
+}
+.bandeau .fermer:hover { color: var(--texte); }
+
+.bandeau .cell { margin-bottom: 1.4rem; }
+.bandeau h2, .bandeau .titre-bloc {
+  margin: 0 0 0.6rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+/* Tableau des ventes : compact, sans case "tout sélectionner" */
+.bandeau table { font-size: 0.8em; }
+.bandeau thead input[type="checkbox"] { visibility: hidden; }
+.bandeau table th, .bandeau table td { padding: 3px 6px; }
+.bandeau tbody tr:hover { background: #f3f4f6; cursor: pointer; }
+
+/* Bloc d'estimation : lignes chiffrées + mini graphique en barres */
+.estimation-lignes { margin-bottom: 10px; }
+.estimation-lignes > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px dashed #e5e7eb;
+}
+.estimation-lignes span { color: var(--gris); }
+.estimation-lignes .accent { color: var(--accent); }
+.erreur { color: #bd0026; }
+.neutre { color: var(--gris); }
+
+/* Histogramme de la section */
+.legende-histos { font-size: 0.82rem; color: var(--gris); margin: 0 0 0.5rem; }
+.histo-section svg, .estimation svg { background: transparent !important; }
+
+/* Infobulles de MapLibre */
+.carte .maplibregl-popup-content {
+  font-size: 0.85em;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--texte);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+  pointer-events: none; /* l'infobulle ne capte pas le survol de la carte */
+}
+
+/* ------------------------------------------------------------------ */
+/*  Accessibilité : réduire les animations si demandé par l'OS        */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-carte, .hero-lancement, .hero-lancement .hero-bouton, .hero-lancement .anneau {
+    animation: none;
+  }
+}

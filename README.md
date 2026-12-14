@@ -6,6 +6,13 @@ données DVF enrichies par des données socio-économiques (Filosofi).
 
 Exercice fil rouge du cours de "Mise en production de projets de data science" (ENSAE), guidé sur https://ensae-reproductibilite.github.io/website/chapters/application.html
 
+
+## URL Application
+
+Voici le lien pour accéder au site internet : https://neo-ensai.github.io/MLOps-Application/
+
+Voici le lien pour accèder à l'API (FastAPI) : https://mlops-appli.lab.sspcloud.fr/docs
+
 ## Utilisation
 
 Créer l'environnement virtuel à partir du `pyproject.toml` et du `uv.lock` avec [`uv`](https://docs.astral.sh/uv/):

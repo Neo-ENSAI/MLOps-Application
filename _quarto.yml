@@ -1,18 +1,26 @@
-  project:
-    type: website
-    render:
-      - index.qmd
+project:
+  type: website
+  render:
+    - index.qmd
+    - carte.qmd
+    - a-propos.qmd
+  resources:
+    - js/
 
-  website:
-    title: "Prix de l'immobilier en petite couronne"
-    navbar:
-      left:
-        - text: "Accueil"
-          href: index.qmd
+website:
+  title: "Prix de l'immobilier en petite couronne"
+  navbar:
+    left:
+      - text: "Accueil"
+        href: index.qmd
+      - text: "Carte"
+        href: carte.qmd
+      - text: "À propos"
+        href: a-propos.qmd
 
-  format:
-    html:
-      lang: fr
-      theme: cosmo
-      css: styles.css
-      toc: true
+format:
+  html:
+    lang: fr
+    theme: cosmo
+    css: styles.css
+    toc: false
